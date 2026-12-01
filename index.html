@@ -391,13 +391,15 @@ function viewHome(){
     ${levelChoiceHTML()}
     <h2 style="margin:14px 0 8px">HSK ${S.level}급 학습 순서</h2>
     ${roadmapHTML(S.level)}
-    <h2 style="margin:26px 0 0">전체 문제 보기</h2>
+    ${TEACHER ? `
+    <h2 style="margin:26px 0 0">전체 문제 보기 <span class="chip">교수자만</span></h2>
     <div class="corners" role="tablist">
       <button role="tab" data-act="corner" data-v="class" aria-selected="${!exam}"><b>📘 수업용 요약본</b><span>선생님과 함께 · HSK 3.0 · 약 35문항 · 해설 포함</span></button>
       <button role="tab" data-act="corner" data-v="exam" aria-selected="${exam}"><b>📝 실전 모의고사</b><span>혼자 시험처럼 · HSK 3.0 · 70~82문항 · 중간 저장 후 이어 풀기</span></button>
     </div>
     <p class="muted">${exam ? '실제 시험처럼 시간을 재며 풉니다. 중간에 나가도 자동 저장되어, 다음에 이름·비밀번호로 들어와 <b>이어서 풀기</b>를 누르면 됩니다. 제출하면 바로 채점되고 틀린 문제는 다시 풀 수 있어요.' : '수업 시간에 선생님과 함께 푸는 요약본입니다. 전체 또는 영역별로 풀고, 제출하면 바로 채점·해설을 볼 수 있어요.'}</p>
     <div class="sets">${sets.map(set => exam ? examCard(set, hist) : classCard(set, hist)).join('')}</div>
+    ` : ''}
     <p class="muted" style="margin-top:24px;font-size:13px">🎧 이어폰을 준비하세요. 🎙 말하기는 Chrome·Edge·Safari에서 음성 인식이 가장 잘 됩니다. ${CFG.SCRIPT_URL?'':'<br>⚠️ 아직 구글시트가 연결되지 않아 기록은 이 기기에만 저장됩니다.'}</p>
   </div>`;
 }
@@ -943,9 +945,15 @@ function roadmapHTML(level){
     re: reCount ? `<div class="muted" style="font-size:13px">선생님이 설명한 문제 ${reCount}개 — 오답노트에 🎓 표시</div>` : `<div class="muted" style="font-size:13px">과제가 끝나면 줌에서 진행해요</div>`,
     retry: `<div class="muted" style="font-size:13px">남은 오답 <b>${wrongN}</b>개</div><div class="row">${hwSets.concat(exSets).map(s=>{const n=LS.get(wrongKey(S.user.sid,s.id),[]).length; return n?`<button class="btn sm seal" data-act="start" data-set="${s.id}" data-scope="retry">${s.corner==='exam'?'실전 ':'예제 '}${esc(s.label)} (${n})</button>`:'';}).join('')}<button class="btn sm" data-act="notebook" data-v="${level}">📒 오답노트</button></div>`
   };
-  return `<div class="road">${STEPS.map((x,i)=>`<div class="step ${cur===x.key?'cur':''} ${st[x.key]?'done':''}">
+  // 학생: ① 예제 ② 과제만 먼저 보이고, 과제를 모두 제출하면 '다음' 버튼 → 누르면 오답 다시 풀기가 열림. 재강의 칸은 교수자만.
+  const nextKey = `hsk_next_${S.user.sid}_${level}`, opened = LS.get(nextKey, false);
+  const steps = TEACHER ? STEPS : STEPS.filter(x => x.key==='ex' || x.key==='hw' || (x.key==='retry' && st.hw && opened));
+  const nextCard = (!TEACHER && st.hw && !opened) ? `<div class="step cur" style="display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px">
+    <b>🎉 과제를 모두 마쳤어요!</b><div class="muted" style="font-size:12.5px">다음 단계로 넘어가 내가 틀린 문제를 다시 풀어 보세요.</div>
+    <button class="btn pri" data-act="nextstep" data-v="${level}">다음 ▶</button></div>` : '';
+  return `<div class="road">${steps.map((x,i)=>`<div class="step ${cur===x.key?'cur':''} ${st[x.key]?'done':''}">
     <div class="sh"><span class="num">${st[x.key]?'✓':i+1}</span><b>${x.icon} ${x.name}</b>${cur===x.key?'<span class="chip warn">지금</span>':''}</div>
-    <div class="muted" style="font-size:12.5px;margin-bottom:6px">${x.sub}</div>${body[x.key]}</div>`).join('')}</div>`;
+    <div class="muted" style="font-size:12.5px;margin-bottom:6px">${x.sub}</div>${body[x.key]}</div>`).join('')}${nextCard}</div>`;
 }
 function nowBanner(){
   const c = S.cfg || {}; if(!c.level || !c.step) return '';
@@ -1179,6 +1187,7 @@ document.addEventListener('click', ev => {
   const act = b.dataset.act, id = b.dataset.id, v = b.dataset.v;
   if(act === 'font'){ const order=['m','l','xl']; const cur=document.body.dataset.size||'m'; document.body.dataset.size = order[(order.indexOf(cur)+1)%3]; LS.set('hsk_font', document.body.dataset.size); }
   else if(act === 'logout'){ if(S.view==='test') persist(true); S.user = null; LS.set('hsk_user', null); S.view='login'; render(); }
+  else if(act === 'nextstep'){ LS.set(`hsk_next_${S.user.sid}_${v}`, true); render(); }
   else if(act === 'level'){ S.level = +v; LS.set('hsk_level', S.level); render(); }
   else if(act === 'pinok'){
     const pin = document.getElementById('gpin').value.trim();
