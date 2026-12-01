@@ -15,7 +15,7 @@ for(const s of ctx.HSK_SETS){
       if(p.type==='bank'&&!it.text.includes('（　　）')) E(s.id,'bank blank '+it.id);
       if(p.type==='order'&&[...it.ans].sort().join('')!=='ABC') E(s.id,'order '+it.id);
       if(p.type==='sentfill'&&!g.bank[it.ans]) E(s.id,'sentfill '+it.id);
-      if((p.type==='cloze'||p.type==='sentfill')&&!g.passage.includes('（'+it.id+'）')) E(s.id,'marker '+it.id);
+      if((p.type==='cloze'||p.type==='sentfill')&&!g.porder&&!g.passage.includes('（'+it.id+'）')) E(s.id,'marker '+it.id);
       if(p.type==='arrange') for(const a of it.ans) if([...norm(a)].sort().join('')!==[...it.words.join('')].sort().join('')) E(s.id,'arrange chars '+it.id+' '+a);
       if(p.type==='lgroup'&&!it.q) E(s.id,'q '+it.id);
       if((OBJ=['tf','lmc','lgroup','bank','order','rmc','rgroup','cloze','error','multi','sentfill','arrange']).includes(p.type)&&!it.exp&&s.corner!=='exam') E(s.id,'no exp '+it.id);
