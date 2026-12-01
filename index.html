@@ -161,12 +161,15 @@ input[type=date]{width:100%;padding:10px;border:1px solid var(--line);border-rad
 <script src="data/n4.js"></script>
 <script src="data/n5.js"></script>
 <script src="data/n6.js"></script>
-<script src="data/practice/p4a.js"></script>
-<script src="data/practice/p4b.js"></script>
-<script src="data/practice/p5a.js"></script>
-<script src="data/practice/p5b.js"></script>
-<script src="data/practice/p6a.js"></script>
-<script src="data/practice/p6b.js"></script>
+<script src="data/practice/e4a.js"></script>
+<script src="data/practice/e4b.js"></script>
+<script src="data/practice/e5a.js"></script>
+<script src="data/practice/e5b.js"></script>
+<script src="data/practice/e6a.js"></script>
+<script src="data/practice/e6b.js"></script>
+<script src="data/practice/o4.js"></script>
+<script src="data/practice/o5.js"></script>
+<script src="data/practice/o6.js"></script>
 <script>
 'use strict';
 const CFG = window.APP_CONFIG || {};
@@ -391,7 +394,7 @@ function viewHome(){
     <h2 style="margin:26px 0 0">전체 문제 보기</h2>
     <div class="corners" role="tablist">
       <button role="tab" data-act="corner" data-v="class" aria-selected="${!exam}"><b>📘 수업용 요약본</b><span>선생님과 함께 · HSK 3.0 · 약 35문항 · 해설 포함</span></button>
-      <button role="tab" data-act="corner" data-v="exam" aria-selected="${exam}"><b>📝 실전 모의고사</b><span>혼자 시험처럼 · 100문항 · 중간 저장 후 이어 풀기</span></button>
+      <button role="tab" data-act="corner" data-v="exam" aria-selected="${exam}"><b>📝 실전 모의고사</b><span>혼자 시험처럼 · HSK 3.0 · 70~82문항 · 중간 저장 후 이어 풀기</span></button>
     </div>
     <p class="muted">${exam ? '실제 시험처럼 시간을 재며 풉니다. 중간에 나가도 자동 저장되어, 다음에 이름·비밀번호로 들어와 <b>이어서 풀기</b>를 누르면 됩니다. 제출하면 바로 채점되고 틀린 문제는 다시 풀 수 있어요.' : '수업 시간에 선생님과 함께 푸는 요약본입니다. 전체 또는 영역별로 풀고, 제출하면 바로 채점·해설을 볼 수 있어요.'}</p>
     <div class="sets">${sets.map(set => exam ? examCard(set, hist) : classCard(set, hist)).join('')}</div>
@@ -612,7 +615,9 @@ function subjHTML(part, it, n){
   const t = part.type, st = S.sub[it.id] || {};
   let h = '';
   if(t === 'picture'){
-    h += `<div><span class="qn">${n}</span><span class="word-tag">${esc(it.word)}</span></div><div class="scene"><span class="emo">${it.emoji||''}</span><span>${esc(it.scene)}</span></div>`;
+    h += `<div><span class="qn">${n}</span><span class="word-tag">${esc(it.word)}</span></div>`;
+    if(it.img) h += `<img src="${esc(it.img)}" alt="문제 사진" style="max-height:220px;max-width:100%;border-radius:10px;border:1px solid var(--line);margin:8px 0;display:block">`;
+    if(it.scene) h += `<div class="scene"><span class="emo">${it.emoji||''}</span><span>${esc(it.scene)}</span></div>`;
     h += textBox(it, 2);
   } else if(t === 'essay'){
     h += `<div><span class="qn">${n}</span>${it.words?`제시어: ${it.words.map(w=>`<span class="word-tag" style="font-size:var(--zh)">${esc(w)}</span>`).join(' ')}`:''}</div>`;
@@ -895,7 +900,7 @@ async function loadTeacher(){
 // ══════════════ 수업 흐름 · 오답노트 · 재강의 ══════════════
 const STEPS = [
   {key:'ex', icon:'👩‍🏫', name:'예제 (3.0 요약본)', sub:'줌 수업에서 선생님과 함께'},
-  {key:'hw', icon:'📝', name:'과제: 실전 모의고사', sub:'1회·2회 혼자 시험처럼 풀기'},
+  {key:'hw', icon:'📝', name:'과제: 실전 모의고사', sub:'1회·2회·공식 样卷, 혼자 시험처럼 풀기'},
   {key:'re', icon:'🎓', name:'재강의', sub:'많이 틀린 문제를 줌에서 다시 설명'},
   {key:'retry', icon:'🔁', name:'내 오답 다시 풀기', sub:'내가 틀린 문제만 다시'}
 ];
